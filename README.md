@@ -19,27 +19,32 @@ graph LR
     end
 
 
-Key Architectural & Security Decisions
-Multi-AZ Network Isolation: Built a custom VPC (rds-project-vpc) segmented into public and private subnets across two Availability Zones (ap-south-1a and ap-south-1b) to satisfy Amazon RDS DB Subnet Group high-availability requirements.
+```
 
-Zero Public Database Exposure: Configured rds-project-db with Publicly accessible: No, ensuring no public IP is assigned and all database traffic stays strictly within internal VPC routing.
+## Key Architectural & Security Decisions
+* **Multi-AZ Network Isolation:** Built a custom VPC (`rds-project-vpc`) segmented into public and private subnets across two Availability Zones (`ap-south-1a` and `ap-south-1b`) to satisfy Amazon RDS DB Subnet Group high-availability requirements.
+* **Zero Public Database Exposure:** Configured `rds-project-db` with `Publicly accessible: No`, ensuring no public IP is assigned and all database traffic stays strictly within internal VPC routing.
+* **Security Group Chaining (Least Privilege):** Configured `RDS-DB-SG` to accept inbound MySQL traffic (`TCP 3306`) exclusively from the application tier Security Group ID (`EC2-App-SG`), avoiding broad CIDR rules.
+* **Resource Lifecycle & Cost Hygiene:** Verified end-to-end read/write persistence and executed a clean dependency-ordered teardown (RDS -> EC2 -> VPC) to maintain zero ongoing infrastructure spend.
 
-Security Group Chaining (Least Privilege): Configured RDS-DB-SG to accept inbound MySQL traffic (TCP 3306) exclusively from the application tier Security Group ID (EC2-App-SG), avoiding broad CIDR rules.
+## Implementation & Verification
 
-Resource Lifecycle & Cost Hygiene: Verified end-to-end read/write persistence and executed a clean dependency-ordered teardown (RDS → EC2 → VPC) to maintain zero ongoing infrastructure spend.
+### 1. Custom VPC & Multi-AZ Subnet Topology
+Created `rds-project-vpc` with dedicated public and private subnets across `ap-south-1a` and `ap-south-1b`, custom route tables, and an Internet Gateway attached to the public tier.
+![VPC Resource Map](vpc-resource-map.png)
 
-Implementation & Verification
-1. Custom VPC & Multi-AZ Subnet Topology
-Created rds-project-vpc with dedicated public and private subnets across ap-south-1a and ap-south-1b, custom route tables, and an Internet Gateway attached to the public tier.
+### 2. Application Tier (EC2)
+Provisioned an Ubuntu `t3.micro` instance (`rds-project-ubuntu`) inside the public subnet (`ap-south-1a`) with SSH access restricted via `EC2-App-SG`.
+![EC2 Application Instance](ec2-app-instance.png)
 
-2. Application Tier (EC2)
-Provisioned an Ubuntu t3.micro instance (rds-project-ubuntu) inside the public subnet (ap-south-1a) with SSH access restricted via EC2-App-SG.
+### 3. Private Database Tier (Amazon RDS MySQL)
+Deployed `rds-project-db` (MySQL Community 8.4, `db.t4g.micro`) inside `rds-project-subnet-group` with public accessibility disabled.
+![RDS Private Configuration](rds-private-configuration.png)
 
-3. Private Database Tier (Amazon RDS MySQL)
-Deployed rds-project-db (MySQL Community 8.4, db.t4g.micro) inside rds-project-subnet-group with public accessibility disabled.
+### 4. Security Group Chaining
+Configured `RDS-DB-SG` inbound rules to allow port `3306` strictly from `EC2-App-SG`.
+![RDS Security Group Chaining](rds-security-group-chaining.png)
 
-4. Security Group Chaining
-Configured RDS-DB-SG inbound rules to allow port 3306 strictly from EC2-App-SG.
-
-5. End-to-End Connectivity & SQL Verification
-Installed mysql-client on the EC2 instance, connected via the private RDS DNS endpoint, created the rds_lab schema, and verified data persistence.
+### 5. End-to-End Connectivity & SQL Verification
+Installed `mysql-client` on the EC2 instance, connected via the private RDS DNS endpoint, created the `rds_lab` schema, and verified data persistence.
+![MySQL RDS Connection](mysql-rds-connection.png)
