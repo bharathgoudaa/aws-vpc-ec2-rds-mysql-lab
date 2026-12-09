@@ -1,9 +1,10 @@
-Secure AWS VPC, EC2 & Private Amazon RDS (MySQL) Deployment
-Overview
-This project demonstrates a production-aligned, multi-tier AWS network and database architecture built in ap-south-1 (Mumbai). An Ubuntu EC2 application instance (t3.micro) deployed in a public subnet securely connects over private VPC routing to an isolated Amazon RDS MySQL 8.4 instance (db.t4g.micro) placed in a private DB Subnet Group.
+# Secure AWS VPC, EC2 & Private Amazon RDS (MySQL) Deployment
 
-Architecture Diagram
-Mermaid
+## Overview
+This project demonstrates a production-aligned, multi-tier AWS network and database architecture built in `ap-south-1` (Mumbai). An Ubuntu EC2 application instance (`t3.micro`) deployed in a public subnet securely connects over private VPC routing to an isolated Amazon RDS MySQL 8.4 instance (`db.t4g.micro`) placed in a private DB Subnet Group.
+
+## Architecture Diagram
+```mermaid
 graph LR
     User[Admin / SSH] -->|TCP 22| IGW[Internet Gateway]
     subgraph VPC [Custom VPC: rds-project-vpc]
@@ -17,6 +18,7 @@ graph LR
         EC2 -->|TCP 3306| RDS
     end
 
+
 Key Architectural & Security Decisions
 Multi-AZ Network Isolation: Built a custom VPC (rds-project-vpc) segmented into public and private subnets across two Availability Zones (ap-south-1a and ap-south-1b) to satisfy Amazon RDS DB Subnet Group high-availability requirements.
 
@@ -24,7 +26,7 @@ Zero Public Database Exposure: Configured rds-project-db with Publicly accessibl
 
 Security Group Chaining (Least Privilege): Configured RDS-DB-SG to accept inbound MySQL traffic (TCP 3306) exclusively from the application tier Security Group ID (EC2-App-SG), avoiding broad CIDR rules.
 
-Resource Lifecycle & Cost Hygiene: Verified end-to-end read/write persistence and executed a clean dependency-ordered teardown (RDS -> EC2 -> VPC) to maintain zero ongoing infrastructure spend.
+Resource Lifecycle & Cost Hygiene: Verified end-to-end read/write persistence and executed a clean dependency-ordered teardown (RDS → EC2 → VPC) to maintain zero ongoing infrastructure spend.
 
 Implementation & Verification
 1. Custom VPC & Multi-AZ Subnet Topology
