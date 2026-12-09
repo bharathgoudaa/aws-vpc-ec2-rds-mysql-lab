@@ -16,6 +16,7 @@ graph LR
         IGW --> EC2
         EC2 -->|TCP 3306| RDS
     end
+
 Key Architectural & Security Decisions
 Multi-AZ Network Isolation: Built a custom VPC (rds-project-vpc) segmented into public and private subnets across two Availability Zones (ap-south-1a and ap-south-1b) to satisfy Amazon RDS DB Subnet Group high-availability requirements.
 
